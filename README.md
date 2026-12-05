@@ -100,7 +100,15 @@ $ PYTHONPATH=src python -m livestreamer_cli.main --plugins
 # re-render the desktop screenshots
 $ cargo run --manifest-path gui/Cargo.toml \
     --no-default-features --bin screenshot -- docs/_static
+
+# verify the committed screenshots are exactly what the renderer produces
+$ cargo run --manifest-path gui/Cargo.toml \
+    --no-default-features --bin screenshot -- --check docs/_static
 ```
+
+The screenshot renderer is deterministic and does its own palette reduction and
+PNG encoding, so the command above reproduces the committed images byte for
+byte. CI runs it with `--check` to catch any drift.
 
 ## Contributing
 

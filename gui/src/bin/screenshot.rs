@@ -1,52 +1,67 @@
 //! Render the interface to PNG files without a display server.
 //!
+//! The images are written deterministically, so this command always
+//! reproduces the screenshots committed under `docs/_static`:
+//!
+//! ```console
+//! cargo run --manifest-path gui/Cargo.toml --no-default-features \
+//!     --bin screenshot -- docs/_static
 //! ```
-//! cargo run --manifest-path gui/Cargo.toml --bin screenshot -- docs/_static
+//!
+//! Pass `--check` to only verify that the committed files still match:
+//!
+//! ```console
+//! cargo run --manifest-path gui/Cargo.toml --no-default-features \
+//!     --bin screenshot -- --check docs/_static
 //! ```
 
 use std::path::PathBuf;
+use std::process::ExitCode;
 
-use egui::{Context, Vec2};
-use livestreamer_studio::{
-    app::StudioApp,
-    model::{PluginRow, View},
-    render, theme,
-};
+use livestreamer_studio::shots;
 
-fn main() {
-    let out_dir = std::env::args()
-        .nth(1)
-        .map(PathBuf::from)
-        .unwrap_or_else(|| PathBuf::from("docs/_static"));
-    std::fs::create_dir_all(&out_dir).expect("create output directory");
+fn main() -> ExitCode {
+    let mut out_dir = None;
+    let mut check_only = false;
 
-    let size = Vec2::new(1280.0, 820.0);
-    let ppp = 1.25;
+    for arg in std::env::args().skip(1) {
+        match arg.as_str() {
+            "--check" => check_only = true,
+            "-h" | "--help" => {
+                println!("usage: screenshot [--check] [OUTPUT_DIR]");
+                return ExitCode::SUCCESS;
+            }
+            other => out_dir = Some(PathBuf::from(other)),
+        }
+    }
 
-    let shots = [
-        (View::Stream, "gui-stream.png"),
-        (View::Plugins, "gui-plugins.png"),
-        (View::Settings, "gui-settings.png"),
-        (View::About, "gui-about.png"),
-    ];
+    let out_dir = out_dir.unwrap_or_else(|| PathBuf::from("docs/_static"));
 
-    for (view, filename) in shots {
-        let mut app = StudioApp::sample();
-        app.studio.view = view;
-        app.studio.plugins = livestreamer_studio::model::plugin_rows()
-            .into_iter()
-            .map(|p: PluginRow| p)
-            .collect();
+    if check_only {
+        return match shots::check(&out_dir) {
+            Ok(()) => {
+                println!("screenshots in {} are up to date", out_dir.display());
+                ExitCode::SUCCESS
+            }
+            Err(problems) => {
+                eprintln!("screenshots in {} are out of date:", out_dir.display());
+                for problem in problems {
+                    eprintln!("  {problem}");
+                }
+                eprintln!(
+                    "regenerate them with: cargo run --no-default-features --bin screenshot -- {}",
+                    out_dir.display()
+                );
+                ExitCode::FAILURE
+            }
+        };
+    }
 
-        let ctx = Context::default();
-        theme::install(&ctx);
-
-        let pixmap = render::render_ui(&ctx, size, ppp, |ctx| {
-            app.ui(ctx);
-        });
-
-        let path = out_dir.join(filename);
-        pixmap.save_png(&path).expect("write png");
-        println!("wrote {} ({}x{})", path.display(), pixmap.width(), pixmap.height());
+    match shots::write_all(&out_dir) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => {
+            eprintln!("could not write screenshots: {error}");
+            ExitCode::FAILURE
+        }
     }
 }

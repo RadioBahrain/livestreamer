@@ -1,0 +1,41 @@
+name: Desktop app
+
+on:
+  push:
+    branches: ["develop", "master", "main"]
+  pull_request:
+
+jobs:
+  studio:
+    name: Livestreamer Studio (Rust)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: gui
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gui
+
+      # `cargo check` type-checks every target, including the eframe window in
+      # src/main.rs, without needing a display or GUI development packages.
+      - name: Check the whole crate (app, library, tests)
+        run: cargo check --all-targets --locked
+
+      - name: Build the headless renderer and library
+        run: cargo build --no-default-features --all-targets --locked
+
+      - name: Run the Rust tests
+        run: cargo test --no-default-features --locked
+
+      # The documentation screenshots must be exactly what the renderer emits;
+      # tests/screenshots.rs checks the same thing, this reports the diff too.
+      - name: Verify the documented screenshots
+        run: cargo run --no-default-features --locked --bin screenshot -- --check ../docs/_static

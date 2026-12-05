@@ -155,6 +155,23 @@ display server:
     $ cargo run --manifest-path gui/Cargo.toml \
         --no-default-features --bin screenshot -- docs/_static
 
+The renderer is deterministic from start to finish: it rasterizes with
+``tiny-skia``, reduces the result to a 256-colour palette itself and writes the
+PNG with a fixed encoder, so the command above reproduces the committed images
+byte for byte on any machine. To confirm without touching the working tree,
+add ``--check``:
+
+.. code-block:: console
+
+    $ cargo run --manifest-path gui/Cargo.toml \
+        --no-default-features --bin screenshot -- --check docs/_static
+    screenshots in docs/_static are up to date
+
+That check is also an integration test (``gui/tests/screenshots.rs``) and runs
+in CI next to a ``cargo check --all-targets`` of the whole desktop app, so a
+stale screenshot or a compile error in the interface fails the build instead of
+silently shipping.
+
 Limitations
 -----------
 

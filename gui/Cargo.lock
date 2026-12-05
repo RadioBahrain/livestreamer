@@ -1028,6 +1028,7 @@ version = "1.12.2"
 dependencies = [
  "eframe",
  "egui",
+ "png 0.17.16",
  "serde_json",
  "tiny-skia",
 ]

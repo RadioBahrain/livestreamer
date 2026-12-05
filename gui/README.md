@@ -30,6 +30,17 @@ triangles with `tiny-skia`, so the docs images can be regenerated in CI:
 $ cargo run --no-default-features --bin screenshot -- ../docs/_static
 ```
 
+Rendering is deterministic — no GPU, no system fonts, and the palette
+reduction plus PNG encoding happen in the binary — so that command reproduces
+the committed images byte for byte. `--check` verifies this without writing:
+
+```console
+$ cargo run --no-default-features --bin screenshot -- --check ../docs/_static
+```
+
+`tests/screenshots.rs` runs the same check, and CI also compiles every target
+(`cargo check --all-targets`) so the eframe window cannot break unnoticed.
+
 The CLI is located through `LIVESTREAMER_BIN`, a `src/livestreamer_cli/main.py`
 checkout (run as `python3 -m livestreamer_cli.main`), or `livestreamer` on
 `PATH`.

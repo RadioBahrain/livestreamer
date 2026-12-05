@@ -4,5 +4,7 @@
 pub mod app;
 pub mod backend;
 pub mod model;
+pub mod palette;
 pub mod render;
+pub mod shots;
 pub mod theme;

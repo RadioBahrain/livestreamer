@@ -6,6 +6,11 @@ Features:
    presents every plugin, stream and option, and drives the existing CLI.
  - Added a guide for the desktop interface (``docs/gui.rst``) with screenshots
    rendered by the application itself.
+ - The screenshot renderer now quantizes to a palette and encodes the PNG
+   itself, so the documented command reproduces the committed documentation
+   images exactly; ``--check`` verifies this and CI enforces it.
+ - Added a CI job that builds and tests the Rust desktop app and fails when the
+   committed screenshots are out of date.
 
 Bug fixes:
  - Python 3.12 support: replaced the removed ``imp`` module with importlib,
