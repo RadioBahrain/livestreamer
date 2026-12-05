@@ -15,7 +15,10 @@ def normalize_key(keyval):
 
 
 def valid_args(args):
-    argspec = inspect.getargspec(requests.Request.__init__)
+    if hasattr(inspect, "getfullargspec"):
+        argspec = inspect.getfullargspec(requests.Request.__init__)
+    else:
+        argspec = inspect.getargspec(requests.Request.__init__)
 
     return dict(filter(lambda kv: kv[0] in argspec.args, args.items()))
 

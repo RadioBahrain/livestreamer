@@ -23,3 +23,5 @@ dist
 *.tmp*
 *.swp
 docs/_build
+gui/target
+!gui/src/bin/

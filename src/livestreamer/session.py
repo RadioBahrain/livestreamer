@@ -1,4 +1,6 @@
-import imp
+import importlib
+import importlib.util
+import os
 import pkgutil
 import re
 import sys
@@ -360,41 +362,58 @@ class Livestreamer(object):
         return self.plugins
 
     def load_builtin_plugins(self):
-        self.load_plugins(plugins.__path__[0])
+        self.load_plugins(plugins.__path__[0], package=plugins.__name__)
 
-    def load_plugins(self, path):
+    def load_plugins(self, path, package=None):
         """Attempt to load plugins from the path specified.
 
         :param path: full path to a directory where to look for plugins
+        :param package: package name to import the modules from, used for
+                        the built-in plugins so their relative imports work
 
         """
 
-        for loader, name, ispkg in pkgutil.iter_modules([path]):
-            file, pathname, desc = imp.find_module(name, [path])
+        for _loader, name, ispkg in pkgutil.iter_modules([path]):
+            if ispkg:
+                continue
+
+            pathname = os.path.join(path, name + ".py")
 
             try:
-                self.load_plugin(name, file, pathname, desc)
+                self.load_plugin(name, pathname, package)
             except Exception:
                 sys.stderr.write("Failed to load plugin {0}:\n".format(name))
                 print_small_exception("load_plugin")
 
                 continue
 
-    def load_plugin(self, name, file, pathname, desc):
+    def load_plugin(self, name, pathname, package=None):
+        """Loads a single plugin module from *pathname*.
+
+        Modules belonging to a package are imported normally so that
+        relative imports keep working, while side-loaded plugins are
+        executed straight from their file.
+        """
+
         # Set the global http session for this plugin
         api.http = self.http
-        module = imp.load_module(name, file, pathname, desc)
+
+        if package:
+            module = importlib.import_module("{0}.{1}".format(package, name))
+        else:
+            spec = importlib.util.spec_from_file_location(name, pathname)
+
+            if spec is None or spec.loader is None:
+                raise ImportError("No module named '{0}'".format(name))
+
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
 
         if hasattr(module, "__plugin__"):
-            module_name = getattr(module, "__name__")
-
             plugin = getattr(module, "__plugin__")
-            plugin.bind(self, module_name)
+            plugin.bind(self, name)
 
             self.plugins[plugin.module] = plugin
-
-        if file:
-            file.close()
 
     @property
     def version(self):

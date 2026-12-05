@@ -1,3 +1,21 @@
+Unreleased
+----------
+
+Features:
+ - Added Livestreamer Studio (``gui/``), a native egui desktop front-end that
+   presents every plugin, stream and option, and drives the existing CLI.
+ - Added a guide for the desktop interface (``docs/gui.rst``) with screenshots
+   rendered by the application itself.
+
+Bug fixes:
+ - Python 3.12 support: replaced the removed ``imp`` module with importlib,
+   removed the ``distutils`` version comparison, and updated the
+   ``inspect.getargspec`` and base64 helpers used by the stream modules.
+ - Fixed a plugin regex that failed to compile on Python 3.12 (livecodingtv).
+ - ``python -m livestreamer_cli.main`` now actually runs the CLI, and the
+   argument parser always identifies itself as ``livestreamer``.
+
+
 Version 1.12.2 (2015-05-02)
 ---------------------------
 

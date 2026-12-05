@@ -131,6 +131,7 @@ def keyvalue(value):
 
 
 parser = ArgumentParser(
+    prog="livestreamer",
     fromfile_prefix_chars="@",
     formatter_class=HelpFormatter,
     add_help=False,

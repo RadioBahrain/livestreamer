@@ -38,7 +38,7 @@ class Auth3TokenGenerator(TokenGenerator):
 
         data = bytes(self.stream.sessionid, "ascii") + md5.digest()
         sig = hmac.new(b"foo", data, hashlib.sha1)
-        b64 = base64.encodestring(sig.digest())
+        b64 = base64.encodebytes(sig.digest())
         token = str(b64, "ascii").replace("\n", "")
 
         return token
@@ -178,7 +178,7 @@ class AkamaiHDStreamIO(io.IOBase):
         return params
 
     def _generate_session_token(self, data64):
-        swfdata = base64.decodestring(bytes(data64, "ascii"))
+        swfdata = base64.decodebytes(bytes(data64, "ascii"))
         md5 = hashlib.md5()
         md5.update(swfdata)
         hash = md5.hexdigest()

@@ -26,26 +26,18 @@ def load_support_plugin(name):
         prefix = os.path.normpath(__file__ + "../../../../../")
         path = os.path.join(prefix, path)
 
-    # importlib is the preferred way of importing a module, but it's
-    # only available on Python 3.1+.
-    if sys.version_info[0] == 3 and sys.version_info[1] >= 3:
-        import importlib
+    # Load the support plugin straight from its file. ``imp`` was removed
+    # in Python 3.12, so importlib's spec machinery is used instead.
+    import importlib.util
 
-        loader = importlib.find_loader(name, [path])
+    filename = os.path.join(path, name + ".py")
+    spec = importlib.util.spec_from_file_location(name, filename)
 
-        if loader:
-            module = loader.load_module()
-        else:
-            raise ImportError("No module named '{0}'".format(name))
-    else:
-        import imp
+    if spec is None or spec.loader is None:
+        raise ImportError("No module named '{0}'".format(name))
 
-        fd, filename, desc = imp.find_module(name, [path])
-
-        try:
-            module = imp.load_module(name, fd, filename, desc)
-        finally:
-            if fd: fd.close()
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
 
     return module
 

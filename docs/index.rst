@@ -32,6 +32,10 @@ such as:
 ... and many more. A full list of plugins currently included can be found
 on the :ref:`plugin_matrix` page.
 
+There is also a native desktop interface, :ref:`Livestreamer Studio <gui>`,
+for people who prefer a window to a terminal. It drives the same CLI and
+covers the same options.
+
 Quickstart
 -----------
 
@@ -59,6 +63,7 @@ See their respective sections for more information on how to use them.
 
     install
     cli
+    gui
     plugin_matrix
     players
     issues

@@ -129,7 +129,8 @@ To install Livestreamer from source you will need these dependencies.
 ==================================== ===========================================
 Name                                 Notes
 ==================================== ===========================================
-`Python`_                            At least version **2.6** or **3.3**.
+`Python`_                            At least version **3.8**
+                                     (tested through **3.12**).
 `python-setuptools`_
 
 **Automatically installed by the setup script**
@@ -192,6 +193,21 @@ instead.
 
 
 .. _virtualenv: http://virtualenv.readthedocs.org/en/latest/
+
+
+Desktop interface
+-----------------
+
+The optional desktop interface (Livestreamer Studio) is written in Rust and
+lives in the ``gui/`` directory. It needs a Rust toolchain (1.74 or newer) in
+addition to the Python CLI; no Qt or GTK development packages are required.
+
+.. code-block:: console
+
+    $ cargo run --manifest-path gui/Cargo.toml --release
+
+See the :ref:`desktop interface guide <gui>` for the option mapping,
+architecture and screenshot generation.
 
 
 Windows binaries

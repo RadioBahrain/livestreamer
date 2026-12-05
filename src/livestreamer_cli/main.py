@@ -1,12 +1,12 @@
 import errno
 import os
+import re
 import requests
 import sys
 import signal
 import webbrowser
 
 from contextlib import closing
-from distutils.version import StrictVersion
 from functools import partial
 from itertools import chain
 from time import sleep
@@ -839,6 +839,24 @@ def check_root():
             sys.exit(1)
 
 
+def version_tuple(value):
+    """Turns a version string into a comparable tuple of integers.
+
+    Replaces ``distutils.version.StrictVersion``, which was removed in
+    Python 3.12. Any non-numeric part is treated as zero.
+    """
+
+    parts = []
+
+    for chunk in re.split(r"[.\-+]", str(value)):
+        try:
+            parts.append(int(chunk))
+        except ValueError:
+            parts.append(0)
+
+    return tuple(parts)
+
+
 def check_version(force=False):
     cache = Cache(filename="cli.json")
     latest_version = cache.get("latest_version")
@@ -853,8 +871,8 @@ def check_version(force=False):
     if not force and version_info_printed:
         return
 
-    installed_version = StrictVersion(livestreamer.version)
-    latest_version = StrictVersion(latest_version)
+    installed_version = version_tuple(livestreamer.version)
+    latest_version = version_tuple(latest_version)
 
     if latest_version > installed_version:
         console.logger.info("A new version of Livestreamer ({0}) is "
@@ -862,7 +880,7 @@ def check_version(force=False):
         cache.set("version_info_printed", True, (60 * 60 * 6))
     elif force:
         console.logger.info("Your Livestreamer version ({0}) is up to date!",
-                            installed_version)
+                            livestreamer.version)
 
     if force:
         sys.exit()
@@ -920,3 +938,7 @@ def main():
             "read the manual at http://docs.livestreamer.io/"
         ).format(usage=usage)
         console.msg(msg)
+
+
+if __name__ == "__main__":
+    main()
