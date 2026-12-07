@@ -18,11 +18,20 @@ jobs:
 
       - name: Install Rust
         uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
 
       - name: Cache cargo build
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: gui
+
+      # Formatting and linting gates, before any build work.
+      - name: Check Rust formatting
+        run: cargo fmt --check
+
+      - name: Lint with Clippy
+        run: cargo clippy --all-targets -- -D warnings
 
       # `cargo check` type-checks every target, including the eframe window in
       # src/main.rs, without needing a display or GUI development packages.

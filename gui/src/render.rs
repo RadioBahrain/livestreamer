@@ -134,7 +134,7 @@ fn rasterize(
             continue;
         }
 
-        for triangle in mesh.indices.chunks_exact(3) {
+        for triangle in mesh.indices.as_chunks::<3>().0 {
             let v = [
                 &mesh.vertices[triangle[0] as usize],
                 &mesh.vertices[triangle[1] as usize],

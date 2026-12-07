@@ -10,9 +10,7 @@ use egui::{
 };
 
 use crate::backend::{self, Cli};
-use crate::model::{
-    FetchState, Level, LogLine, OutputMode, PluginStatus, StreamRow, Studio, View,
-};
+use crate::model::{FetchState, Level, LogLine, OutputMode, PluginStatus, StreamRow, Studio, View};
 use crate::theme::*;
 
 pub struct StudioApp {
@@ -47,43 +45,31 @@ impl StudioApp {
         egui::SidePanel::left("sidebar")
             .exact_width(216.0)
             .resizable(false)
-            .frame(
-                egui::Frame::none()
-                    .fill(SIDEBAR)
-                    .inner_margin(Margin {
-                        left: 16.0,
-                        right: 16.0,
-                        top: 20.0,
-                        bottom: 16.0,
-                    }),
-            )
+            .frame(egui::Frame::none().fill(SIDEBAR).inner_margin(Margin {
+                left: 16.0,
+                right: 16.0,
+                top: 20.0,
+                bottom: 16.0,
+            }))
             .show(ctx, |ui| self.sidebar(ui));
 
         egui::TopBottomPanel::top("topbar")
             .exact_height(68.0)
-            .frame(
-                egui::Frame::none()
-                    .fill(BG)
-                    .inner_margin(Margin {
-                        left: 24.0,
-                        right: 24.0,
-                        top: 16.0,
-                        bottom: 12.0,
-                    }),
-            )
+            .frame(egui::Frame::none().fill(BG).inner_margin(Margin {
+                left: 24.0,
+                right: 24.0,
+                top: 16.0,
+                bottom: 12.0,
+            }))
             .show(ctx, |ui| self.topbar(ui));
 
         egui::CentralPanel::default()
-            .frame(
-                egui::Frame::none()
-                    .fill(BG)
-                    .inner_margin(Margin {
-                        left: 24.0,
-                        right: 24.0,
-                        top: 6.0,
-                        bottom: 20.0,
-                    }),
-            )
+            .frame(egui::Frame::none().fill(BG).inner_margin(Margin {
+                left: 24.0,
+                right: 24.0,
+                top: 6.0,
+                bottom: 20.0,
+            }))
             .show(ctx, |ui| match self.studio.view {
                 View::Stream => self.stream_view(ui),
                 View::Plugins => self.plugins_view(ui),
@@ -111,11 +97,7 @@ impl StudioApp {
             ui.vertical(|ui| {
                 ui.add_space(1.0);
                 ui.label(RichText::new("Livestreamer").size(15.0).color(TEXT));
-                ui.label(
-                    RichText::new("S T U D I O")
-                        .size(9.0)
-                        .color(TEXT_FAINT),
-                );
+                ui.label(RichText::new("S T U D I O").size(9.0).color(TEXT_FAINT));
             });
         });
 
@@ -148,8 +130,8 @@ impl StudioApp {
                     ui.label(RichText::new("CLI bridge").size(11.5).color(TEXT));
                 });
                 ui.add_space(2.0);
-                let (line, _) = ui
-                    .allocate_exact_size(Vec2::new(ui.available_width(), 15.0), Sense::hover());
+                let (line, _) =
+                    ui.allocate_exact_size(Vec2::new(ui.available_width(), 15.0), Sense::hover());
                 ui.painter().text(
                     Pos2::new(line.left(), line.center().y),
                     Align2::LEFT_CENTER,
@@ -196,7 +178,10 @@ impl StudioApp {
         let icon_color = if active { TEXT } else { TEXT_DIM };
         icon(
             painter,
-            Rect::from_center_size(Pos2::new(rect.left() + 20.0, rect.center().y), Vec2::splat(16.0)),
+            Rect::from_center_size(
+                Pos2::new(rect.left() + 20.0, rect.center().y),
+                Vec2::splat(16.0),
+            ),
             icon_kind,
             icon_color,
         );
@@ -238,7 +223,8 @@ impl StudioApp {
                 row.left_top(),
                 Pos2::new(fetch_rect.left() - 8.0, row.bottom()),
             );
-            ui.painter().rect_filled(rect, Rounding::same(9.0), CARD_ALT);
+            ui.painter()
+                .rect_filled(rect, Rounding::same(9.0), CARD_ALT);
             ui.painter()
                 .rect_stroke(rect, Rounding::same(9.0), Stroke::new(1.0_f32, BORDER));
             icon(
@@ -256,9 +242,13 @@ impl StudioApp {
                     Pos2::new(rect.right() - 94.0, rect.center().y - 11.0),
                     Vec2::new(82.0, 22.0),
                 );
-                ui.painter().rect_filled(badge, Rounding::same(6.0), alpha(ACCENT, 40));
                 ui.painter()
-                    .circle_filled(Pos2::new(badge.left() + 10.0, badge.center().y), 2.5, ACCENT);
+                    .rect_filled(badge, Rounding::same(6.0), alpha(ACCENT, 40));
+                ui.painter().circle_filled(
+                    Pos2::new(badge.left() + 10.0, badge.center().y),
+                    2.5,
+                    ACCENT,
+                );
                 ui.painter().text(
                     Pos2::new(badge.left() + 18.0, badge.center().y),
                     Align2::LEFT_CENTER,
@@ -277,19 +267,24 @@ impl StudioApp {
                 TextEdit::singleline(&mut self.studio.url)
                     .frame(false)
                     .hint_text(
-                        RichText::new("Paste a stream URL — twitch.tv/day9tv, youtube.com/watch?v=…")
-                            .color(TEXT_FAINT),
+                        RichText::new(
+                            "Paste a stream URL — twitch.tv/day9tv, youtube.com/watch?v=…",
+                        )
+                        .color(TEXT_FAINT),
                     ),
             );
 
             let fetching = matches!(self.studio.state, FetchState::Fetching);
-            let label = if fetching { "Fetching…" } else { "Fetch streams" };
-            let button = egui::Button::new(
-                RichText::new(label).size(13.0).color(egui::Color32::WHITE),
-            )
-            .fill(if fetching { ACCENT_DIM } else { ACCENT })
-            .stroke(Stroke::NONE)
-            .rounding(Rounding::same(9.0));
+            let label = if fetching {
+                "Fetching…"
+            } else {
+                "Fetch streams"
+            };
+            let button =
+                egui::Button::new(RichText::new(label).size(13.0).color(egui::Color32::WHITE))
+                    .fill(if fetching { ACCENT_DIM } else { ACCENT })
+                    .stroke(Stroke::NONE)
+                    .rounding(Rounding::same(9.0));
             if ui.put(fetch_rect, button).clicked() {
                 self.fetch();
             }
@@ -301,8 +296,7 @@ impl StudioApp {
                 ui.make_persistent_id("player-chip"),
                 Sense::click(),
             );
-            ui.painter()
-                .rect_filled(prect, Rounding::same(9.0), CARD);
+            ui.painter().rect_filled(prect, Rounding::same(9.0), CARD);
             ui.painter()
                 .rect_stroke(prect, Rounding::same(9.0), Stroke::new(1.0_f32, BORDER));
             ui.painter().text(
@@ -467,7 +461,11 @@ impl StudioApp {
             if rows.is_empty() {
                 ui.add_space(18.0);
                 ui.vertical_centered(|ui| {
-                    ui.label(RichText::new("No streams loaded yet").size(13.0).color(TEXT));
+                    ui.label(
+                        RichText::new("No streams loaded yet")
+                            .size(13.0)
+                            .color(TEXT),
+                    );
                     ui.add_space(2.0);
                     ui.label(
                         RichText::new("Fetch a URL to list every quality the plugin exposes")
@@ -567,10 +565,8 @@ impl StudioApp {
         );
 
         // Play pill
-        let play = Rect::from_center_size(
-            Pos2::new(rect.right() - 46.0, cy),
-            Vec2::new(68.0, 26.0),
-        );
+        let play =
+            Rect::from_center_size(Pos2::new(rect.right() - 46.0, cy), Vec2::new(68.0, 26.0));
         let hovered = response.hovered()
             && ui
                 .input(|i| i.pointer.hover_pos())
@@ -629,8 +625,11 @@ impl StudioApp {
             let width = ui.available_width();
             let height = (width * 9.0 / 16.0).min(138.0);
             let (rect, _) = ui.allocate_exact_size(Vec2::new(width, height), Sense::hover());
-            ui.painter()
-                .rect_filled(rect, Rounding::same(10.0), egui::Color32::from_rgb(0x11, 0x16, 0x20));
+            ui.painter().rect_filled(
+                rect,
+                Rounding::same(10.0),
+                egui::Color32::from_rgb(0x11, 0x16, 0x20),
+            );
 
             // Subtle gradient wash so the preview reads as a video surface.
             let mut mesh = egui::epaint::Mesh::default();
@@ -647,10 +646,19 @@ impl StudioApp {
                 .rect_stroke(rect, Rounding::same(10.0), Stroke::new(1.0_f32, BORDER));
 
             let center = rect.center() - Vec2::new(0.0, 6.0);
-            ui.painter()
-                .circle_filled(center, 22.0, egui::Color32::from_rgba_unmultiplied(8, 10, 14, 150));
-            ui.painter()
-                .circle_stroke(center, 22.0, Stroke::new(1.0_f32, egui::Color32::from_rgba_unmultiplied(255, 255, 255, 60)));
+            ui.painter().circle_filled(
+                center,
+                22.0,
+                egui::Color32::from_rgba_unmultiplied(8, 10, 14, 150),
+            );
+            ui.painter().circle_stroke(
+                center,
+                22.0,
+                Stroke::new(
+                    1.0_f32,
+                    egui::Color32::from_rgba_unmultiplied(255, 255, 255, 60),
+                ),
+            );
             icon(
                 ui.painter(),
                 Rect::from_center_size(center, Vec2::splat(18.0)),
@@ -710,7 +718,9 @@ impl StudioApp {
                 .unwrap_or_else(|| "best".to_string());
 
             let primary = egui::Button::new(
-                RichText::new("Open in player").size(12.5).color(egui::Color32::WHITE),
+                RichText::new("Open in player")
+                    .size(12.5)
+                    .color(egui::Color32::WHITE),
             )
             .fill(ACCENT)
             .stroke(Stroke::NONE)
@@ -806,7 +816,11 @@ impl StudioApp {
                     {
                         self.studio.log.clear();
                     }
-                    ui.label(RichText::new("stdout · stderr").size(10.5).color(TEXT_FAINT));
+                    ui.label(
+                        RichText::new("stdout · stderr")
+                            .size(10.5)
+                            .color(TEXT_FAINT),
+                    );
                 });
             });
             ui.add_space(6.0);
@@ -839,7 +853,8 @@ impl StudioApp {
                                     .size(10.0)
                                     .color(TEXT_FAINT),
                             );
-                            let (tag, _) = ui.allocate_exact_size(Vec2::new(56.0, 14.0), Sense::hover());
+                            let (tag, _) =
+                                ui.allocate_exact_size(Vec2::new(56.0, 14.0), Sense::hover());
                             ui.painter().text(
                                 Pos2::new(tag.left(), tag.center().y),
                                 Align2::LEFT_CENTER,
@@ -884,7 +899,13 @@ impl StudioApp {
         ui.add_space(18.0);
 
         let filter = self.studio.plugin_filter.clone();
-        let rows: Vec<(usize, &'static str, &'static str, &'static str, PluginStatus)> = self
+        let rows: Vec<(
+            usize,
+            &'static str,
+            &'static str,
+            &'static str,
+            PluginStatus,
+        )> = self
             .studio
             .plugins
             .iter()
@@ -901,7 +922,8 @@ impl StudioApp {
             ui.set_width(ui.available_width());
             ui.horizontal(|ui| {
                 let (rect, _) = ui.allocate_exact_size(Vec2::new(260.0, 32.0), Sense::hover());
-                ui.painter().rect_filled(rect, Rounding::same(8.0), CARD_ALT);
+                ui.painter()
+                    .rect_filled(rect, Rounding::same(8.0), CARD_ALT);
                 ui.painter()
                     .rect_stroke(rect, Rounding::same(8.0), Stroke::new(1.0_f32, BORDER));
                 icon(
@@ -961,10 +983,13 @@ impl StudioApp {
                 .show(ui, |ui| {
                     ui.set_width(ui.available_width());
                     for (index, module, service, handles, status) in rows {
-                        let (rect, resp) =
-                            ui.allocate_exact_size(Vec2::new(ui.available_width(), 40.0), Sense::click());
+                        let (rect, resp) = ui.allocate_exact_size(
+                            Vec2::new(ui.available_width(), 40.0),
+                            Sense::click(),
+                        );
                         if resp.hovered() {
-                            ui.painter().rect_filled(rect, Rounding::same(7.0), CARD_ALT);
+                            ui.painter()
+                                .rect_filled(rect, Rounding::same(7.0), CARD_ALT);
                         }
                         let cy = rect.center().y;
                         let left = rect.left() + 12.0;
@@ -1051,9 +1076,10 @@ impl StudioApp {
                 .stroke(Stroke::NONE)
                 .rounding(Rounding::same(8.0));
                 if ui.add_sized([160.0, 32.0], save).clicked() {
-                    self.studio
-                        .log
-                        .push(LogLine::info("ui", "Configuration written to ~/.livestreamerrc"));
+                    self.studio.log.push(LogLine::info(
+                        "ui",
+                        "Configuration written to ~/.livestreamerrc",
+                    ));
                     self.studio.status_note = "saved".into();
                 }
             });
@@ -1098,7 +1124,12 @@ impl StudioApp {
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             Self::card_heading(ui, "Playback", "How the stream reaches your screen");
-            Self::text_field(ui, "Player executable", &mut self.studio.settings.player, "vlc");
+            Self::text_field(
+                ui,
+                "Player executable",
+                &mut self.studio.settings.player,
+                "vlc",
+            );
             Self::text_field(
                 ui,
                 "Player arguments",
@@ -1116,19 +1147,15 @@ impl StudioApp {
             ui.horizontal(|ui| {
                 for (mode, label) in modes {
                     let active = self.studio.settings.output_mode == mode;
-                    let button = egui::Button::new(
-                        RichText::new(label).size(11.5).color(if active {
+                    let button =
+                        egui::Button::new(RichText::new(label).size(11.5).color(if active {
                             egui::Color32::WHITE
                         } else {
                             TEXT_DIM
-                        }),
-                    )
-                    .fill(if active { ACCENT } else { CARD_ALT })
-                    .stroke(Stroke::new(
-                        1.0_f32,
-                        if active { ACCENT } else { BORDER },
-                    ))
-                    .rounding(Rounding::same(7.0));
+                        }))
+                        .fill(if active { ACCENT } else { CARD_ALT })
+                        .stroke(Stroke::new(1.0_f32, if active { ACCENT } else { BORDER }))
+                        .rounding(Rounding::same(7.0));
                     if ui.add_sized([76.0, 28.0], button).clicked() {
                         self.studio.settings.output_mode = mode;
                     }
@@ -1142,7 +1169,11 @@ impl StudioApp {
                     "recording.ts",
                 );
             }
-            Self::toggle(ui, "Pass stream URL through", &mut self.studio.settings.passthrough);
+            Self::toggle(
+                ui,
+                "Pass stream URL through",
+                &mut self.studio.settings.passthrough,
+            );
         });
     }
 
@@ -1150,15 +1181,28 @@ impl StudioApp {
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             Self::card_heading(ui, "Network", "Proxies, TLS and request handling");
-            Self::text_field(ui, "HTTP proxy", &mut self.studio.settings.http_proxy, "http://host:8080");
+            Self::text_field(
+                ui,
+                "HTTP proxy",
+                &mut self.studio.settings.http_proxy,
+                "http://host:8080",
+            );
             Self::text_field(
                 ui,
                 "HTTPS proxy",
                 &mut self.studio.settings.https_proxy,
                 "https://host:8080",
             );
-            Self::toggle(ui, "Verify TLS certificates", &mut self.studio.settings.ssl_verify);
-            Self::toggle(ui, "Trust HTTP_PROXY / netrc", &mut self.studio.settings.trust_env);
+            Self::toggle(
+                ui,
+                "Verify TLS certificates",
+                &mut self.studio.settings.ssl_verify,
+            );
+            Self::toggle(
+                ui,
+                "Trust HTTP_PROXY / netrc",
+                &mut self.studio.settings.trust_env,
+            );
         });
     }
 
@@ -1166,12 +1210,36 @@ impl StudioApp {
         card(ui, |ui| {
             ui.set_width(ui.available_width());
             Self::card_heading(ui, "Streaming", "Segment buffering and live-edge behaviour");
-            Self::number_field(ui, "HLS live edge (segments)", &mut self.studio.settings.hls_live_edge);
-            Self::number_field(ui, "Segment download threads", &mut self.studio.settings.segment_threads);
-            Self::number_field(ui, "Stream timeout (seconds)", &mut self.studio.settings.stream_timeout);
-            Self::number_field(ui, "Ring buffer (MB)", &mut self.studio.settings.ringbuffer_mb);
-            Self::number_field(ui, "Retry opening stream", &mut self.studio.settings.retry_open);
-            Self::number_field(ui, "Retry streams every (s)", &mut self.studio.settings.retry_streams);
+            Self::number_field(
+                ui,
+                "HLS live edge (segments)",
+                &mut self.studio.settings.hls_live_edge,
+            );
+            Self::number_field(
+                ui,
+                "Segment download threads",
+                &mut self.studio.settings.segment_threads,
+            );
+            Self::number_field(
+                ui,
+                "Stream timeout (seconds)",
+                &mut self.studio.settings.stream_timeout,
+            );
+            Self::number_field(
+                ui,
+                "Ring buffer (MB)",
+                &mut self.studio.settings.ringbuffer_mb,
+            );
+            Self::number_field(
+                ui,
+                "Retry opening stream",
+                &mut self.studio.settings.retry_open,
+            );
+            Self::number_field(
+                ui,
+                "Retry streams every (s)",
+                &mut self.studio.settings.retry_streams,
+            );
         });
     }
 
@@ -1216,7 +1284,8 @@ impl StudioApp {
         ui.add_space(3.0);
         let width = ui.available_width();
         let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 28.0), Sense::hover());
-        ui.painter().rect_filled(rect, Rounding::same(7.0), CARD_ALT);
+        ui.painter()
+            .rect_filled(rect, Rounding::same(7.0), CARD_ALT);
         ui.painter()
             .rect_stroke(rect, Rounding::same(7.0), Stroke::new(1.0_f32, BORDER_SOFT));
         ui.put(
@@ -1237,15 +1306,21 @@ impl StudioApp {
             ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                 let width = 58.0;
                 let (rect, _) = ui.allocate_exact_size(Vec2::new(width, 26.0), Sense::hover());
-                ui.painter().rect_filled(rect, Rounding::same(6.0), CARD_ALT);
                 ui.painter()
-                    .rect_stroke(rect, Rounding::same(6.0), Stroke::new(1.0_f32, BORDER_SOFT));
+                    .rect_filled(rect, Rounding::same(6.0), CARD_ALT);
+                ui.painter().rect_stroke(
+                    rect,
+                    Rounding::same(6.0),
+                    Stroke::new(1.0_f32, BORDER_SOFT),
+                );
                 ui.put(
                     Rect::from_min_max(
                         Pos2::new(rect.left() + 6.0, rect.top() + 4.0),
                         Pos2::new(rect.right() - 4.0, rect.bottom() - 4.0),
                     ),
-                    egui::DragValue::new(value).speed(0.5).range(0.0..=100_000.0),
+                    egui::DragValue::new(value)
+                        .speed(0.5)
+                        .range(0.0..=100_000.0),
                 );
             });
         });
@@ -1264,8 +1339,11 @@ impl StudioApp {
                 } else {
                     rect.left() + 9.0
                 };
-                ui.painter()
-                    .circle_filled(Pos2::new(x, rect.center().y), 6.5, egui::Color32::WHITE);
+                ui.painter().circle_filled(
+                    Pos2::new(x, rect.center().y),
+                    6.5,
+                    egui::Color32::WHITE,
+                );
                 if resp.clicked() {
                     *value = !*value;
                 }
@@ -1337,7 +1415,11 @@ impl StudioApp {
                             ui.set_width(col_w);
                             card(ui, |ui| {
                                 ui.set_width(ui.available_width());
-                                Self::card_heading(ui, "What it does", "One interface for every plugin");
+                                Self::card_heading(
+                                    ui,
+                                    "What it does",
+                                    "One interface for every plugin",
+                                );
                                 for line in [
                                     "Browse and play any URL a plugin can handle",
                                     "Every CLI option, grouped and explained",
@@ -1358,22 +1440,19 @@ impl StudioApp {
                             ui.set_width(col_w);
                             card(ui, |ui| {
                                 ui.set_width(ui.available_width());
-                                Self::card_heading(ui, "Getting started", "Build and run from a checkout");
+                                Self::card_heading(
+                                    ui,
+                                    "Getting started",
+                                    "Build and run from a checkout",
+                                );
                                 for (cmd, note) in [
                                     ("cargo run --release", "build the desktop app"),
                                     ("livestreamer --plugins", "list plugins in the CLI"),
                                     ("livestreamer URL best", "play the best quality"),
                                     ("cargo run --bin screenshot", "render docs screenshots"),
                                 ] {
-                                    ui.label(
-                                        RichText::new(cmd)
-                                            .monospace()
-                                            .size(11.0)
-                                            .color(TEXT),
-                                    );
-                                    ui.label(
-                                        RichText::new(note).size(10.5).color(TEXT_FAINT),
-                                    );
+                                    ui.label(RichText::new(cmd).monospace().size(11.0).color(TEXT));
+                                    ui.label(RichText::new(note).size(10.5).color(TEXT_FAINT));
                                     ui.add_space(6.0);
                                 }
                             });
@@ -1404,7 +1483,9 @@ impl StudioApp {
 
         self.studio.state = FetchState::Fetching;
         self.studio.plugin = None;
-        self.studio.log.push(LogLine::info("cli", format!("Resolving {}", url)));
+        self.studio
+            .log
+            .push(LogLine::info("cli", format!("Resolving {}", url)));
 
         if self.studio.demo {
             self.studio.state = FetchState::Ready;
@@ -1438,7 +1519,11 @@ impl StudioApp {
             time,
             level: Level::Info,
             module: "cli".into(),
-            text: format!("Opening stream: {} ({})", quality, self.studio.settings.output_mode.label()),
+            text: format!(
+                "Opening stream: {} ({})",
+                quality,
+                self.studio.settings.output_mode.label()
+            ),
         });
 
         if self.studio.demo {
@@ -1488,7 +1573,10 @@ impl StudioApp {
                 if let Some(plugin) = outcome.plugin {
                     self.studio.log.push(LogLine::info(
                         "cli",
-                        format!("Found matching plugin {} for URL {}", plugin, self.studio.url),
+                        format!(
+                            "Found matching plugin {} for URL {}",
+                            plugin, self.studio.url
+                        ),
                     ));
                     self.studio.plugin = Some(plugin);
                 }

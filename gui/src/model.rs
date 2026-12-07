@@ -183,6 +183,12 @@ pub struct Studio {
     pub pending: Option<Receiver<FetchOutcome>>,
 }
 
+impl Default for Studio {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl Studio {
     /// Empty application state wired to the real CLI.
     pub fn new() -> Self {
@@ -199,7 +205,10 @@ impl Studio {
                     "cli",
                     format!("Livestreamer Studio starting · CLI: {}", cli.display()),
                 ),
-                LogLine::info("cli", "Ready. Paste a stream URL to fetch available qualities."),
+                LogLine::info(
+                    "cli",
+                    "Ready. Paste a stream URL to fetch available qualities.",
+                ),
             ],
             plugins: plugin_rows(),
             plugin_filter: String::new(),
@@ -302,7 +311,9 @@ impl Studio {
                 time: "12:04:22".into(),
                 level: Level::Info,
                 module: "cli".into(),
-                text: "Available streams: audio_only, 160p (worst), 360p, 480p, 720p60, source (best)".into(),
+                text:
+                    "Available streams: audio_only, 160p (worst), 360p, 480p, 720p60, source (best)"
+                        .into(),
             },
             LogLine {
                 time: "12:04:29".into(),
@@ -335,31 +346,161 @@ impl Studio {
 
 pub fn plugin_rows() -> Vec<PluginRow> {
     vec![
-        PluginRow { module: "twitch", service: "Twitch", handles: "twitch.tv/*, player.twitch.tv/*", status: PluginStatus::Stable },
-        PluginRow { module: "youtube", service: "YouTube Live", handles: "youtube.com/*, youtu.be/*", status: PluginStatus::Stable },
-        PluginRow { module: "dailymotion", service: "Dailymotion", handles: "dailymotion.com/*, dai.ly/*", status: PluginStatus::Stable },
-        PluginRow { module: "ustreamtv", service: "UStream", handles: "ustream.tv/*", status: PluginStatus::Stable },
-        PluginRow { module: "livestream", service: "Livestream", handles: "livestream.com/*, new.livestream.com/*", status: PluginStatus::Stable },
-        PluginRow { module: "crunchyroll", service: "Crunchyroll", handles: "crunchyroll.com/*", status: PluginStatus::Beta },
-        PluginRow { module: "nhkworld", service: "NHK World", handles: "nhk.or.jp/nhkworld/*", status: PluginStatus::Stable },
-        PluginRow { module: "svtplay", service: "SVT Play", handles: "svtplay.se/*, svtflow.se/*", status: PluginStatus::Stable },
-        PluginRow { module: "nrk", service: "NRK", handles: "nrk.no/*, tv.nrk.no/*", status: PluginStatus::Stable },
-        PluginRow { module: "filmon", service: "FilmOn", handles: "filmon.com/*", status: PluginStatus::Stable },
-        PluginRow { module: "picarto", service: "Picarto", handles: "picarto.tv/*", status: PluginStatus::Stable },
-        PluginRow { module: "beam", service: "Beam", handles: "beam.pro/*", status: PluginStatus::Beta },
-        PluginRow { module: "hitbox", service: "Hitbox", handles: "hitbox.tv/*", status: PluginStatus::Stable },
-        PluginRow { module: "afreecatv", service: "AfreecaTV", handles: "afreeca.tv/*, afreecatv.com.tw/*", status: PluginStatus::Stable },
-        PluginRow { module: "douyutv", service: "DouyuTV", handles: "douyutv.com/*, douyu.com/*", status: PluginStatus::Stable },
-        PluginRow { module: "goodgame", service: "GoodGame", handles: "goodgame.ru/channel/*", status: PluginStatus::Stable },
-        PluginRow { module: "mlgtv", service: "Major League Gaming", handles: "mlg.tv/*", status: PluginStatus::Stable },
-        PluginRow { module: "azubutv", service: "Azubu", handles: "azubu.tv/*", status: PluginStatus::Broken },
-        PluginRow { module: "gaminglive", service: "GamingLive", handles: "gaminglive.tv/*", status: PluginStatus::Stable },
-        PluginRow { module: "viasat", service: "Viasat", handles: "viasat.se/*, viasat.dk/*", status: PluginStatus::Stable },
-        PluginRow { module: "tv4play", service: "TV4 Play", handles: "tv4play.se/*", status: PluginStatus::Stable },
-        PluginRow { module: "ard_live", service: "ARD Live", handles: "ard.de/*, daserste.de/*", status: PluginStatus::Stable },
-        PluginRow { module: "artetv", service: "Arte TV", handles: "arte.tv/*", status: PluginStatus::Stable },
-        PluginRow { module: "zdf_mediathek", service: "ZDF Mediathek", handles: "zdf.de/*", status: PluginStatus::Stable },
-        PluginRow { module: "younow", service: "YouNow", handles: "younow.com/*", status: PluginStatus::Stable },
-        PluginRow { module: "streamupcom", service: "Streamup", handles: "streamup.com/*", status: PluginStatus::Beta },
+        PluginRow {
+            module: "twitch",
+            service: "Twitch",
+            handles: "twitch.tv/*, player.twitch.tv/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "youtube",
+            service: "YouTube Live",
+            handles: "youtube.com/*, youtu.be/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "dailymotion",
+            service: "Dailymotion",
+            handles: "dailymotion.com/*, dai.ly/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "ustreamtv",
+            service: "UStream",
+            handles: "ustream.tv/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "livestream",
+            service: "Livestream",
+            handles: "livestream.com/*, new.livestream.com/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "crunchyroll",
+            service: "Crunchyroll",
+            handles: "crunchyroll.com/*",
+            status: PluginStatus::Beta,
+        },
+        PluginRow {
+            module: "nhkworld",
+            service: "NHK World",
+            handles: "nhk.or.jp/nhkworld/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "svtplay",
+            service: "SVT Play",
+            handles: "svtplay.se/*, svtflow.se/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "nrk",
+            service: "NRK",
+            handles: "nrk.no/*, tv.nrk.no/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "filmon",
+            service: "FilmOn",
+            handles: "filmon.com/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "picarto",
+            service: "Picarto",
+            handles: "picarto.tv/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "beam",
+            service: "Beam",
+            handles: "beam.pro/*",
+            status: PluginStatus::Beta,
+        },
+        PluginRow {
+            module: "hitbox",
+            service: "Hitbox",
+            handles: "hitbox.tv/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "afreecatv",
+            service: "AfreecaTV",
+            handles: "afreeca.tv/*, afreecatv.com.tw/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "douyutv",
+            service: "DouyuTV",
+            handles: "douyutv.com/*, douyu.com/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "goodgame",
+            service: "GoodGame",
+            handles: "goodgame.ru/channel/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "mlgtv",
+            service: "Major League Gaming",
+            handles: "mlg.tv/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "azubutv",
+            service: "Azubu",
+            handles: "azubu.tv/*",
+            status: PluginStatus::Broken,
+        },
+        PluginRow {
+            module: "gaminglive",
+            service: "GamingLive",
+            handles: "gaminglive.tv/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "viasat",
+            service: "Viasat",
+            handles: "viasat.se/*, viasat.dk/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "tv4play",
+            service: "TV4 Play",
+            handles: "tv4play.se/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "ard_live",
+            service: "ARD Live",
+            handles: "ard.de/*, daserste.de/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "artetv",
+            service: "Arte TV",
+            handles: "arte.tv/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "zdf_mediathek",
+            service: "ZDF Mediathek",
+            handles: "zdf.de/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "younow",
+            service: "YouNow",
+            handles: "younow.com/*",
+            status: PluginStatus::Stable,
+        },
+        PluginRow {
+            module: "streamupcom",
+            service: "Streamup",
+            handles: "streamup.com/*",
+            status: PluginStatus::Beta,
+        },
     ]
 }

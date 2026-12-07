@@ -123,7 +123,7 @@ fn median_cut(colors: &mut [([u8; 3], u32)]) -> Vec<[u8; 3]> {
             let population: u64 = colors[start..end].iter().map(|(_, n)| *n as u64).sum();
             let spread = spread(&colors[start..end]);
             let score = population * (spread as u64 + 1);
-            if chosen.map_or(true, |(_, best, _)| score > best) {
+            if chosen.is_none_or(|(_, best, _)| score > best) {
                 chosen = Some((i, score, spread));
             }
         }

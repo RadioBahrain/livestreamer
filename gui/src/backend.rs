@@ -85,7 +85,7 @@ pub struct FetchOutcome {
 }
 
 /// Arguments shared by every invocation, derived from the settings panel.
-fn common_args<'a>(args: &'a mut Vec<String>, settings: &Settings) {
+fn common_args(args: &mut Vec<String>, settings: &Settings) {
     args.push("--no-version-check".to_string());
     if !settings.http_proxy.trim().is_empty() {
         args.push("--http-proxy".to_string());
@@ -178,7 +178,11 @@ pub fn fetch(cli: &Cli, url: &str, settings: &Settings) -> FetchOutcome {
                             .to_string(),
                         name: name.clone(),
                         protocol,
-                        note: if name == "source" { "best".into() } else { String::new() },
+                        note: if name == "source" {
+                            "best".into()
+                        } else {
+                            String::new()
+                        },
                         best: name == "source",
                     });
                 }
@@ -284,7 +288,12 @@ pub fn play(cli: &Cli, url: &str, stream: &str, settings: &Settings) -> Result<S
 }
 
 /// Resolve a stream to a direct URL, used by the "copy link" action.
-pub fn stream_url(cli: &Cli, url: &str, stream: &str, settings: &Settings) -> Result<String, String> {
+pub fn stream_url(
+    cli: &Cli,
+    url: &str,
+    stream: &str,
+    settings: &Settings,
+) -> Result<String, String> {
     let mut args: Vec<String> = Vec::new();
     common_args(&mut args, settings);
     args.push("--stream-url".to_string());

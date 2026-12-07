@@ -34,11 +34,23 @@ pub fn install(ctx: &Context) {
     let mut style = (*ctx.style()).clone();
 
     style.text_styles = [
-        (TextStyle::Heading, FontId::new(21.0, FontFamily::Proportional)),
+        (
+            TextStyle::Heading,
+            FontId::new(21.0, FontFamily::Proportional),
+        ),
         (TextStyle::Body, FontId::new(13.5, FontFamily::Proportional)),
-        (TextStyle::Button, FontId::new(13.5, FontFamily::Proportional)),
-        (TextStyle::Small, FontId::new(11.5, FontFamily::Proportional)),
-        (TextStyle::Monospace, FontId::new(12.0, FontFamily::Monospace)),
+        (
+            TextStyle::Button,
+            FontId::new(13.5, FontFamily::Proportional),
+        ),
+        (
+            TextStyle::Small,
+            FontId::new(11.5, FontFamily::Proportional),
+        ),
+        (
+            TextStyle::Monospace,
+            FontId::new(12.0, FontFamily::Monospace),
+        ),
     ]
     .into();
 
@@ -146,11 +158,7 @@ pub fn icon(painter: &Painter, rect: Rect, kind: Icon, color: Color32) {
             );
         }
         Icon::Search => {
-            painter.circle_stroke(
-                Pos2::new(c.x - s * 0.05, c.y - s * 0.05),
-                s * 0.22,
-                stroke,
-            );
+            painter.circle_stroke(Pos2::new(c.x - s * 0.05, c.y - s * 0.05), s * 0.22, stroke);
             painter.line_segment(
                 [
                     Pos2::new(c.x + s * 0.10, c.y + s * 0.10),
@@ -194,11 +202,7 @@ pub fn icon(painter: &Painter, rect: Rect, kind: Icon, color: Color32) {
         }
         Icon::Moon => {
             painter.circle_stroke(c, s * 0.26, stroke);
-            painter.circle_filled(
-                Pos2::new(c.x + s * 0.14, c.y - s * 0.12),
-                s * 0.22,
-                CARD,
-            );
+            painter.circle_filled(Pos2::new(c.x + s * 0.14, c.y - s * 0.12), s * 0.22, CARD);
         }
         Icon::Chevron => {
             painter.line_segment(
